@@ -1,0 +1,10 @@
+[
+    {
+        "role": "system",
+        "content": "Chat session initialized successfully."
+    },
+    {
+        "role": "system",
+        "content": "Hello Samrat, You are a user of this Chat Model, You can ask me any question and I will try to answer it as best as I can."
+    }
+]
