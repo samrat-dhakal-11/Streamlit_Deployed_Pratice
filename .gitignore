@@ -14,6 +14,7 @@ __pycache__/
 
 # Virtual environment stored in .streamlit (preserve config.toml & secrets.toml.example)
 .streamlit/bin/
+.streamlit/etc/
 .streamlit/include/
 .streamlit/lib/
 .streamlit/lib64/
