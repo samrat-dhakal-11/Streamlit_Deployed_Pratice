@@ -1,0 +1,24 @@
+# Secrets and environment
+.env
+.streamlit/secrets.toml
+
+# Local chat data (never commit user conversations)
+data/*.json
+chat_session.json
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Virtual environment stored in .streamlit (preserve config.toml & secrets.toml.example)
+.streamlit/bin/
+.streamlit/include/
+.streamlit/lib/
+.streamlit/lib64/
+.streamlit/share/
+.streamlit/pyvenv.cfg
+
+# OS files
+.DS_Store

@@ -1,0 +1,48 @@
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "none"
+
+[theme]
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap"
+baseFontSize = 16
+baseRadius = "0.75rem"
+buttonRadius = "0.75rem"
+showSidebarBorder = true
+
+[theme.light]
+primaryColor = "#B5179E"
+backgroundColor = "#FBF9FD"
+secondaryBackgroundColor = "#F3EEF8"
+textColor = "#1C1528"
+borderColor = "#E2D9EC"
+codeBackgroundColor = "#F3EEF8"
+codeTextColor = "#1C1528"
+linkColor = "#B5179E"
+linkUnderline = true
+
+[theme.light.sidebar]
+primaryColor = "#B5179E"
+backgroundColor = "#F3EEF8"
+secondaryBackgroundColor = "#FBF9FD"
+textColor = "#1C1528"
+borderColor = "#E2D9EC"
+
+[theme.dark]
+primaryColor = "#B5179E"
+backgroundColor = "#0F0B14"
+secondaryBackgroundColor = "#1A1523"
+textColor = "#F5F3F8"
+borderColor = "#2E2540"
+codeBackgroundColor = "#1A1523"
+codeTextColor = "#F5F3F8"
+# Use high-contrast text color for inline links in dark mode (WCAG AA).
+linkColor = "#F5F3F8"
+linkUnderline = true
+
+[theme.dark.sidebar]
+primaryColor = "#B5179E"
+backgroundColor = "#1A1523"
+secondaryBackgroundColor = "#0F0B14"
+textColor = "#F5F3F8"
+borderColor = "#2E2540"
