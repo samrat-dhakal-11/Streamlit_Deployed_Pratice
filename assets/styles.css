@@ -1,0 +1,487 @@
+/* Samrat AI custom styles.
+ * Palette tokens (--sa-*) are set by samrat_ai/ui/theme.py from the active
+ * Streamlit theme, with system preference fallbacks defined below.
+ */
+
+:root {
+  --sa-accent: #B5179E;
+  --sa-violet: #7209B7;
+  --sa-bg: #FBF9FD;
+  --sa-surface: #F3EEF8;
+  --sa-border: #E2D9EC;
+  --sa-text: #1C1528;
+  --sa-muted: #6B6280;
+  --sa-link: #B5179E;
+  --sa-glow: rgba(181, 23, 158, 0.22);
+  --sa-focus-ring: rgba(181, 23, 158, 0.28);
+  --sa-active-bg: rgba(181, 23, 158, 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sa-bg: #0F0B14;
+    --sa-surface: #1A1523;
+    --sa-border: #2E2540;
+    --sa-text: #F5F3F8;
+    --sa-muted: #9C93AD;
+    --sa-link: #F5F3F8;
+    --sa-glow: rgba(181, 23, 158, 0.34);
+    --sa-focus-ring: rgba(181, 23, 158, 0.42);
+    --sa-active-bg: rgba(181, 23, 158, 0.20);
+  }
+}
+
+/* Global typography & horizontal overflow guard */
+html, body, .stApp {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  background-color: var(--sa-bg);
+  color: var(--sa-text);
+}
+
+.stApp p,
+.stApp li,
+.stApp textarea,
+.stApp input,
+.stApp button {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.6;
+}
+
+.stApp a {
+  color: var(--sa-link);
+  text-decoration: underline;
+  text-decoration-color: var(--sa-accent);
+  text-underline-offset: 3px;
+}
+
+/* Hide menu, deploy button, toolbar actions, and footer while keeping sidebar toggle */
+[data-testid="stMainMenu"],
+[data-testid="stAppDeployButton"],
+[data-testid="stToolbarActions"],
+[data-testid="stDecoration"],
+footer {
+  display: none !important;
+}
+
+/* Hide empty element containers holding injected style tags */
+.stElementContainer:has(style) {
+  display: none;
+}
+
+/* Keep header slim and sidebar toggle accessible (>= 44px) */
+[data-testid="stHeader"] {
+  background: var(--sa-bg);
+  border-bottom: 1px solid var(--sa-border);
+  min-height: 3.5rem;
+}
+
+[data-testid="stExpandSidebarButton"],
+[data-testid="stSidebarCollapseButton"] button {
+  min-width: 44px !important;
+  min-height: 44px !important;
+}
+
+/* Main chat column & mobile-first padding (extra bottom room for Cloud badges) */
+[data-testid="stMainBlockContainer"] {
+  max-width: 760px;
+  padding-top: 3.75rem;
+  padding-left: 0.875rem;
+  padding-right: 0.875rem;
+  padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+  overflow-x: hidden;
+}
+
+[data-testid="stBottom"] {
+  background: linear-gradient(to top, var(--sa-bg) 78%, transparent);
+}
+
+[data-testid="stBottomBlockContainer"] {
+  max-width: 760px;
+  padding-top: 0.5rem;
+  padding-left: 0.875rem;
+  padding-right: 0.875rem;
+  padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 640px) {
+  [data-testid="stMainBlockContainer"] {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+
+  [data-testid="stBottomBlockContainer"] {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Slim single-row app header (never stacks on narrow phones) */
+.st-key-sa_header {
+  display: flex;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 0.5rem;
+  padding: 0.25rem 0 0.75rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--sa-border);
+}
+
+.sa-brand-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--sa-text);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.sa-brand-title svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.st-key-sa_header_new_chat button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  border: 1px solid var(--sa-border);
+  background: var(--sa-surface);
+  color: var(--sa-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.st-key-sa_header_new_chat button:hover:not(:disabled) {
+  border-color: var(--sa-accent);
+}
+
+/* Empty state */
+.st-key-sa_empty {
+  text-align: center;
+  padding-top: 6vh;
+  padding-bottom: 1.5rem;
+}
+
+.sa-empty-logo {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto 1.25rem;
+}
+
+.sa-empty-logo svg {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  box-shadow: 0 0 42px 8px var(--sa-glow);
+}
+
+.sa-empty-greeting {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: var(--sa-text);
+  margin: 0 0 0.35rem;
+}
+
+.sa-empty-subtitle {
+  font-size: 0.95rem;
+  color: var(--sa-muted);
+  margin: 0 0 1.5rem;
+}
+
+/* Suggestion cards */
+[class*="st-key-sa_suggest_"] button {
+  min-height: 3.25rem;
+  width: 100%;
+  border-radius: 0.875rem;
+  border: 1px solid var(--sa-border);
+  background: var(--sa-surface);
+  color: var(--sa-text);
+  text-align: left;
+  justify-content: flex-start;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  padding: 0.65rem 0.95rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+[class*="st-key-sa_suggest_"] button:hover {
+  border-color: var(--sa-accent);
+  box-shadow: 0 0 0 2px var(--sa-focus-ring);
+}
+
+/* Chat messages */
+[data-testid="stChatMessage"] {
+  background: transparent;
+  padding: 0.5rem 0;
+  gap: 0.65rem;
+  font-size: 16px;
+  line-height: 1.6;
+  max-width: 100%;
+}
+
+/* User message: right-aligned rounded bubble, max 80% wide */
+[data-testid="stChatMessageAvatarUser"] {
+  display: none;
+}
+
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
+  justify-content: flex-end;
+}
+
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] {
+  flex: 0 1 auto;
+  width: fit-content;
+  max-width: 80%;
+  margin: 0;
+  padding: 0.65rem 1rem;
+  border-radius: 1.25rem 1.25rem 0.35rem 1.25rem;
+  background: var(--sa-surface);
+  border: 1px solid var(--sa-border);
+  color: var(--sa-text);
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) p:last-child {
+  margin-bottom: 0;
+}
+
+/* Assistant message: left-aligned, no bubble, clean SVG avatar */
+[data-testid="stChatMessage"]:not(:has([data-testid="stChatMessageAvatarUser"])) [data-testid="stChatMessageContent"] {
+  background: transparent;
+  padding: 0;
+  max-width: calc(100% - 2.5rem);
+  overflow-wrap: anywhere;
+}
+
+[data-testid="stChatMessageAvatarCustom"],
+[data-testid="stChatMessageAvatarAssistant"] {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* Code blocks: high-contrast in both light & dark themes */
+[data-testid="stCode"] pre,
+[data-testid="stChatMessage"] pre {
+  background: var(--sa-surface) !important;
+  border: 1px solid var(--sa-border);
+  border-radius: 0.75rem;
+  overflow-x: auto;
+  max-width: 100%;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+[data-testid="stCode"] code,
+[data-testid="stChatMessage"] pre code {
+  color: var(--sa-text) !important;
+  background: transparent !important;
+}
+
+[data-testid="stCode"] button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Chat input with rounded border and magenta focus ring */
+[data-testid="stChatInput"] > div {
+  border-radius: 1.5rem !important;
+  border: 1px solid var(--sa-border) !important;
+  background: var(--sa-surface) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+[data-testid="stChatInput"] > div:focus-within {
+  border-color: var(--sa-accent) !important;
+  box-shadow: 0 0 0 3px var(--sa-focus-ring) !important;
+}
+
+[data-testid="stChatInput"] textarea {
+  font-size: 16px !important;
+  color: var(--sa-text) !important;
+}
+
+[data-testid="stChatInputSubmitButton"] {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  border-radius: 50% !important;
+  background: linear-gradient(135deg, var(--sa-accent), var(--sa-violet)) !important;
+  color: #FFFFFF !important;
+}
+
+[data-testid="stChatInputSubmitButton"]:disabled {
+  background: var(--sa-border) !important;
+  color: var(--sa-muted) !important;
+}
+
+/* Accessible tap targets (>= 44px) for interactive controls */
+.stButton button,
+.stDownloadButton button {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+[data-testid="stTextInputRootElement"] {
+  min-height: 44px;
+}
+
+/* Primary action buttons: magenta -> violet gradient, white text (WCAG AA) */
+.stButton button[kind="primary"] {
+  background: linear-gradient(135deg, var(--sa-accent), var(--sa-violet));
+  border: none;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.stButton button[kind="primary"]:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+/* Subtle Regenerate / Retry row under last reply */
+.st-key-sa_regenerate_row {
+  margin-top: -0.25rem;
+  margin-bottom: 0.75rem;
+  padding-left: 2.35rem;
+}
+
+.st-key-sa_regenerate_row button {
+  min-height: 44px;
+  padding: 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--sa-muted);
+  border-radius: 0.625rem;
+  border: 1px solid transparent;
+  background: transparent;
+}
+
+.st-key-sa_regenerate_row button:hover:not(:disabled) {
+  color: var(--sa-text);
+  border-color: var(--sa-border);
+  background: var(--sa-surface);
+}
+
+/* Sidebar layout & active conversation highlight */
+[data-testid="stSidebar"] {
+  border-right: 1px solid var(--sa-border);
+}
+
+[data-testid="stSidebar"] .st-key-sa_sidebar_new_chat button {
+  background: linear-gradient(135deg, var(--sa-accent), var(--sa-violet));
+  color: #FFFFFF;
+  border: none;
+  font-weight: 600;
+}
+
+[class*="st-key-sa_conv_item_"] button {
+  justify-content: flex-start !important;
+  text-align: left !important;
+  border-radius: 0.625rem;
+  border: 1px solid transparent;
+  font-size: 0.9rem;
+  padding: 0.5rem 0.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[class*="st-key-sa_conv_item_active_"] button {
+  background: var(--sa-active-bg) !important;
+  border-color: var(--sa-accent) !important;
+  border-left: 3px solid var(--sa-accent) !important;
+  color: var(--sa-text) !important;
+  font-weight: 600 !important;
+}
+
+.sa-sidebar-section {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sa-muted);
+  margin: 1rem 0 0.35rem;
+}
+
+.sa-muted-caption {
+  font-size: 0.8125rem;
+  color: var(--sa-muted);
+  margin: 0.25rem 0;
+}
+
+/* Mobile sidebar drawer */
+@media (max-width: 768px) {
+  [data-testid="stSidebar"][data-collapsed="false"] {
+    width: min(86vw, 320px) !important;
+    min-width: 0 !important;
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.45);
+  }
+}
+
+/* Typing indicator */
+.sa-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0.4rem 0;
+}
+
+.sa-typing span {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sa-accent);
+  animation: sa-blink 1.2s infinite ease-in-out;
+}
+
+.sa-typing span:nth-child(2) {
+  background: var(--sa-violet);
+  animation-delay: 0.2s;
+}
+
+.sa-typing span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes sa-blink {
+  0%, 60%, 100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-typing span {
+    animation: none;
+    opacity: 0.65;
+  }
+}
+
+/* Inline focus visibility for keyboard accessibility */
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--sa-accent) !important;
+  outline-offset: 2px;
+}
