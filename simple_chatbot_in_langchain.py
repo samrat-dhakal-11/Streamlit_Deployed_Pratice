@@ -286,55 +286,188 @@ def to_markdown(session: ChatSession) -> str:
     return "\n\n".join(parts) + "\n"
 
 
-@st.dialog("Clear chat history?")
+# --------------------------------------------------------------------------
+# CSS: all custom styling lives in this block
+# --------------------------------------------------------------------------
+
+CSS = """<style>
+:root { --accent: #0f766e;
+  --line: color-mix(in srgb, currentColor 16%, transparent);
+  --fill: color-mix(in srgb, currentColor 7%, transparent); }
+.stApp :is(p, li, h3, button, input, textarea) {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important; }
+.stElementContainer:has(style) { display: none; }
+
+/* Top bar */
+[data-testid="stHeader"] { border-bottom: 1px solid var(--line); }
+[data-testid="stHeader"]::after { content: "Chat Assistant"; position: absolute;
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  font-size: .9rem; font-weight: 600; pointer-events: none; }
+[data-testid="stToolbarActions"], [data-testid="stAppDeployButton"],
+[data-testid="stMainMenu"], [data-testid="stDecoration"] { display: none; }
+[data-testid="stExpandSidebarButton"] { width: 44px; height: 44px; }
+[data-testid="stExpandSidebarButton"] > * { display: none; }
+[data-testid="stExpandSidebarButton"]::before { content: "☰"; font-size: 1.3rem; }
+.st-key-new_chat { position: fixed; right: .75rem; z-index: 999991;
+  top: calc(.5rem + env(safe-area-inset-top, 0px)); width: auto !important; }
+
+/* Chat column and input bar */
+[data-testid="stMainBlockContainer"] { max-width: 760px; padding: 4.5rem 1rem 2rem; }
+[data-testid="stBottomBlockContainer"] { max-width: 760px;
+  padding: .5rem 1rem calc(.75rem + env(safe-area-inset-bottom, 0px)); }
+[data-testid="stChatInput"] > div { border: 1px solid var(--line); border-radius: 1.6rem; }
+[data-testid="stChatInput"] > div:focus-within { border-color: var(--accent); }
+[data-testid="stChatInput"] textarea { font-size: 16px; }
+[data-testid="stChatInputSubmitButton"] { min-width: 44px; min-height: 44px; border-radius: 50%; }
+
+/* Messages */
+[data-testid="stChatMessage"] { background: transparent; padding: .35rem 0; line-height: 1.65; }
+[data-testid="stChatMessageAvatarCustom"] { background: var(--accent); color: #fff; border-radius: 50%; }
+[data-testid="stChatMessageAvatarUser"] { display: none; }
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) { justify-content: flex-end; }
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"])
+  [data-testid="stChatMessageContent"] { flex: 0 1 auto; width: fit-content;
+  max-width: 85%; margin: 0; padding: .6rem 1rem; border-radius: 1.25rem; background: var(--fill); }
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"])
+  :is(p:last-child, [data-testid="stMarkdownContainer"]) { margin-bottom: 0; }
+
+/* Code blocks: dark in both themes */
+[data-testid="stCode"] pre { background: #1e1f24 !important; border-radius: .75rem; }
+[data-testid="stCode"] :is(code, .token) { color: #e4e4e7 !important; background: transparent !important; }
+[data-testid="stCode"] .token.comment { color: #9599a2 !important; }
+[data-testid="stCode"] .token:is(.keyword, .boolean) { color: #c4a7e7 !important; }
+[data-testid="stCode"] .token.string { color: #a6da95 !important; }
+[data-testid="stCode"] .token.number { color: #f5a97f !important; }
+[data-testid="stCode"] .token:is(.function, .class-name) { color: #8aadf4 !important; }
+[data-testid="stCode"] button { min-width: 44px; min-height: 44px;
+  color: #e4e4e7 !important; background: #2c2e35 !important; }
+[data-testid="stCode"] div:has(button) { background: transparent !important; box-shadow: none !important; }
+@media (hover: none) { [data-testid="stCode"] div:has(> [data-testid="stCodeCopyButton"]) {
+  opacity: 1 !important; } }
+
+/* Empty state and buttons */
+.st-key-empty { text-align: center; padding-top: 10vh; }
+.st-key-empty :is(h3, [data-testid="stCaptionContainer"]) { text-align: center; width: 100%; }
+[class*="st-key-suggest_"] button { min-height: 4rem; border-radius: 1rem; }
+.stButton button, .stDownloadButton button,
+[data-testid="stSidebarCollapseButton"] button { min-height: 44px; min-width: 44px; }
+[data-testid="stTextInputRootElement"] { min-height: 44px; }
+
+/* Settings drawer */
+[data-testid="stSidebar"] h3 { font-size: .85rem; opacity: .65; padding: .75rem 0 0; }
+[data-testid="stSidebar"][data-collapsed="false"] { z-index: 999995; }
+@media (max-width: 768px) { [data-testid="stSidebar"][data-collapsed="false"] {
+  width: min(85vw, 320px) !important; min-width: 0 !important;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .45); } }
+
+/* Typing indicator */
+.typing span { display: inline-block; width: 7px; height: 7px; margin: 0 2px;
+  border-radius: 50%; background: currentColor; animation: blink 1.2s infinite; }
+.typing span:nth-child(2) { animation-delay: .2s; }
+.typing span:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 0%, 60%, 100% { opacity: .2; } 30% { opacity: .9; } }
+@media (prefers-reduced-motion: reduce) { .typing span { animation: none; opacity: .5; } }
+</style>"""
+
+TYPING_HTML = (
+    '<div class="typing" aria-label="Assistant is typing">'
+    "<span></span><span></span><span></span></div>"
+)
+AVATAR = ":material/auto_awesome:"
+SUGGESTIONS = (
+    "Explain how an API works",
+    "Draft a polite follow-up email",
+    "Help me debug a Python error",
+    "Plan a week of learning Streamlit",
+)
+
+
+@st.dialog("Delete this chat?")
 def confirm_clear_dialog() -> None:
     """Ask before permanently deleting the conversation."""
-    st.write("This permanently deletes the saved conversation.")
+    st.write(
+        "This permanently deletes the saved conversation. To keep a copy, "
+        "cancel and download it from settings first."
+    )
     cancel, confirm = st.columns(2)
     if cancel.button("Cancel", width="stretch"):
         st.rerun()
-    if confirm.button("Delete history", type="primary", width="stretch"):
+    if confirm.button("Delete chat", type="primary", width="stretch"):
         st.session_state.session = ChatSession()
         persist(st.session_state.session)
         st.rerun()
 
 
 def render_sidebar(session: ChatSession) -> str:
-    """Draw the sidebar and return the sanitized user name."""
+    """Draw the settings drawer and return the sanitized user name."""
+    count = len(session.messages)
     with st.sidebar:
-        st.header("Session")
+        st.subheader("Profile", anchor=False)
         raw_name = st.text_input(
             "Your name", value="User", max_chars=SETTINGS.max_name_chars
         )
-        st.metric("Messages", len(session.messages))
-        st.download_button(
-            "Download transcript",
-            data=to_markdown(session),
-            file_name="chat_transcript.md",
-            mime="text/markdown",
-            on_click="ignore",
-            disabled=not session.messages,
-            width="stretch",
-        )
+        st.subheader("Conversation", anchor=False)
+        st.caption(f"{count} message{'' if count == 1 else 's'}")
         if st.button(
-            "Clear history",
+            "Clear conversation",
+            icon=":material/delete:",
             disabled=not (session.messages or session.summary),
             width="stretch",
         ):
             confirm_clear_dialog()
+        st.subheader("Export", anchor=False)
+        st.download_button(
+            "Download as Markdown",
+            data=to_markdown(session),
+            file_name="chat_transcript.md",
+            mime="text/markdown",
+            icon=":material/download:",
+            on_click="ignore",
+            disabled=not session.messages,
+            width="stretch",
+        )
         st.caption(f"Model: {SETTINGS.model_name}")
     return " ".join(raw_name.split()) or "User"
 
 
-def render_history(session: ChatSession, name: str) -> None:
+def render_new_chat(session: ChatSession) -> None:
+    """Draw the top-bar action for starting over."""
+    if st.button(
+        "New chat",
+        key="new_chat",
+        icon=":material/edit_square:",
+        disabled=not (session.messages or session.summary),
+    ):
+        confirm_clear_dialog()
+
+
+def queue_prompt(text: str) -> None:
+    """Send a suggested prompt on the next run."""
+    st.session_state.pending = text
+
+
+def render_empty_state(name: str) -> None:
+    """Show the greeting and suggested prompts."""
+    with st.container(key="empty"):
+        if name != "User":
+            st.caption(f"Hi {name}")
+        st.subheader("How can I help you today?", anchor=False)
+        columns = st.columns(2)
+        for index, text in enumerate(SUGGESTIONS):
+            columns[index % 2].button(
+                text,
+                key=f"suggest_{index}",
+                on_click=queue_prompt,
+                args=(text,),
+                width="stretch",
+            )
+
+
+def render_history(session: ChatSession) -> None:
     """Show the conversation so far."""
-    if not session.messages:
-        st.info(f"Hello {name}. Ask me anything, or type `end` to finish.")
-    if session.summary:
-        with st.expander("Summary of earlier messages"):
-            st.markdown(session.summary)
     for message in session.messages:
-        with st.chat_message(message["role"]):
+        avatar = AVATAR if message["role"] == "assistant" else None
+        with st.chat_message(message["role"], avatar=avatar):
             st.markdown(message["content"])
 
 
@@ -342,15 +475,17 @@ def respond(model: ChatGroq, session: ChatSession, name: str) -> None:
     """Stream an answer to the latest user message, then refresh."""
     st.session_state.error = None
     try:
-        with st.chat_message("assistant"):
-            with st.spinner("Thinking…"):
-                try:
-                    update_summary(model, session)
-                except groq.GroqError:
-                    logger.warning("Summary failed; sending full context")
-                chunks = stream_reply(model, build_context(session, name))
-                first = next(chunks, "")
-            reply = st.write_stream(chain([first], chunks))
+        with st.chat_message("assistant", avatar=AVATAR):
+            indicator = st.empty()
+            indicator.markdown(TYPING_HTML, unsafe_allow_html=True)
+            try:
+                update_summary(model, session)
+            except groq.GroqError:
+                logger.warning("Summary failed; sending full context")
+            chunks = stream_reply(model, build_context(session, name))
+            first = next(chunks, "")
+            indicator.empty()
+            reply = st.write_stream(chain([first], chunks), cursor="▍")
         if not first:
             raise ValueError("Empty model response")
         session.messages.append({"role": "assistant", "content": str(reply)})
@@ -382,8 +517,12 @@ def handle_prompt(
 
 def main() -> None:
     """Application entry point."""
-    st.set_page_config(page_title="Chat Assistant", page_icon="💬")
-    st.title("Chat Assistant")
+    st.set_page_config(
+        page_title="Chat Assistant",
+        page_icon="💬",
+        initial_sidebar_state="collapsed",
+    )
+    st.markdown(CSS, unsafe_allow_html=True)
 
     api_key = os.getenv("GROQ_API_KEY", "").strip()
     if not api_key:
@@ -401,18 +540,31 @@ def main() -> None:
 
     model = get_model(api_key, SETTINGS.model_name, SETTINGS.temperature)
     name = render_sidebar(session)
+    render_new_chat(session)
+
+    # Read input before drawing so the greeting disappears on first send.
+    # st.chat_input stays pinned to the bottom wherever it is called.
+    pending = st.session_state.pop("pending", None)
+    typed = st.chat_input(
+        "Chat ended" if session.ended else "Message the assistant",
+        max_chars=SETTINGS.max_input_chars,
+        disabled=session.ended,
+    )
+    prompt = None if session.ended else pending or typed
 
     if st.session_state.load_warning:
         st.warning(st.session_state.load_warning)
     if st.session_state.get("save_failed"):
         st.warning("Couldn't save the chat. Check the folder's permissions.")
 
-    render_history(session, name)
+    if session.messages:
+        render_history(session)
+    elif prompt is None and not session.ended:
+        render_empty_state(name)
 
     if session.ended:
         st.success(
-            "Chat ended. Download the transcript from the sidebar, or "
-            "resume below.",
+            "Chat ended. Download the transcript from settings, or resume.",
             icon="✅",
         )
         if st.button("Resume chat"):
@@ -420,12 +572,7 @@ def main() -> None:
             persist(session)
             st.rerun()
 
-    prompt = st.chat_input(
-        "Chat ended" if session.ended else "Ask a question",
-        max_chars=SETTINGS.max_input_chars,
-        disabled=session.ended,
-    )
-    if prompt is not None and not session.ended:
+    if prompt is not None:
         handle_prompt(prompt, model, session, name)
     elif (
         not session.ended
