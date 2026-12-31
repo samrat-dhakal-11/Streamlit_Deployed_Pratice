@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Samrat AI logo">
+  <defs>
+    <linearGradient id="samratSparkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B5179E" />
+      <stop offset="100%" stop-color="#7209B7" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#samratSparkGrad)" />
+  <path
+    d="M32 13C33.6 23.6 40.4 30.4 51 32C40.4 33.6 33.6 40.4 32 51C30.4 40.4 23.6 33.6 13 32C23.6 30.4 30.4 23.6 32 13Z"
+    fill="#FFFFFF"
+  />
+  <circle cx="46.5" cy="17.5" r="3" fill="#FFFFFF" fill-opacity="0.92" />
+</svg>
